@@ -9,5 +9,35 @@
   "harness_revision": "d1b183641e0034958572fd9d11ea0f424bd7d938",
   "repository": "lean4human/L4H-20261209-220848-1305-GodinGrisotTogniColorSymOptimality",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "open-question",
+      "reading": {
+        "en": {
+          "statement": "Let $K_n$ have vertices indexed by $[n]=\\{1,\\ldots,n\\}$. An $a$-list assignment gives each vertex $i$ a set $L(i)\\subseteq\\mathbb{Z}$ of exactly $a$ colors. An $(L,b)$-coloring is a choice of sets $\\varphi(i)\\subseteq L(i)$ with $|\\varphi(i)|=b$ and $\\varphi(i)\\cap\\varphi(j)=\\varnothing$ for all distinct $i,j$.\n\nFor every nonempty $S\\subseteq[n]$, define the proper intersection\n$$\nI_p(S)=\\left(\\bigcap_{i\\in S}L(i)\\right)\\setminus\\left(\\bigcup_{j\\in[n]\\setminus S}L(j)\\right).\n$$\nColorSym first assigns every color in $I_p(\\{i\\})$ to vertex $i$. It then visits the supports $S$ of size at least two once each in nondecreasing order of size. While the current $I_p(S)$ still has unused colors and some vertex has fewer than $b$ colors, it removes any unused color from this set and assigns it to a vertex of $S$ with the fewest colors already assigned, breaking ties by the smallest vertex index. The algorithm stops when every vertex has at least $b$ colors or all supports have been processed.\n\nFor every $n,a,b\\in\\mathbb{N}$ and every $a$-list assignment $L$ for which $K_n$ has an $(L,b)$-coloring, is there a choice of support order within each size and of colors to remove for which the output contains an $(L,b)$-coloring? The output may be trimmed at each vertex to exactly $b$ colors.",
+          "title": "Godin–Grisot–Togni’s ColorSym optimality conjecture",
+          "value": "The conjecture asks whether balancing the current loads by a local greedy choice is enough to find a list multicoloring whenever one exists."
+        },
+        "zh": {
+          "statement": "设完全图 $K_n$ 的顶点编号为 $[n]=\\{1,\\ldots,n\\}$。在一个 $a$-列表赋值中，每个顶点 $i$ 的列表 $L(i)\\subseteq\\mathbb{Z}$ 恰含 $a$ 种颜色。一个 $(L,b)$-着色为每个顶点选取子集 $\\varphi(i)\\subseteq L(i)$，满足 $|\\varphi(i)|=b$，且对任意不同的 $i,j$ 有 $\\varphi(i)\\cap\\varphi(j)=\\varnothing$。\n\n对每个非空的 $S\\subseteq[n]$，定义真交集\n$$\nI_p(S)=\\left(\\bigcap_{i\\in S}L(i)\\right)\\setminus\\left(\\bigcup_{j\\in[n]\\setminus S}L(j)\\right).\n$$\nColorSym 先将 $I_p(\\{i\\})$ 中的全部颜色分配给顶点 $i$。随后按集合大小非降的顺序，依次访问每个大小至少为二的支集 $S$，每个支集只访问一次。只要当前的 $I_p(S)$ 中还有未分配的颜色，且仍有顶点所得颜色不足 $b$ 种，就从当前集合中任选一种未分配的颜色，分配给 $S$ 中当前所得颜色最少的顶点。并列时取编号最小者。当每个顶点都已得到至少 $b$ 种颜色，或全部支集均已处理完时停止。\n\n对任意 $n,a,b\\in\\mathbb{N}$ 及任意使 $K_n$ 存在 $(L,b)$-着色的 $a$-列表赋值 $L$，是否总能选择同一大小的支集之间的访问顺序及每一步取出的颜色，使 ColorSym 的输出包含一个 $(L,b)$-着色？允许将每个顶点的输出删减到恰好 $b$ 种颜色。",
+          "title": "Godin–Grisot–Togni 的 ColorSym 最优性猜想",
+          "value": "这个猜想检验逐步平衡顶点当前颜色数的贪心规则，能否在着色存在时总是找到一个列表多重着色。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Jean-Christophe Godin",
+          "Rémi Grisot",
+          "Olivier Togni"
+        ],
+        "locator": "arXiv:2209.03436v1, §3.1 “General coloring algorithm”, printed p. 8, unnumbered ColorSym conjecture and algorithm.",
+        "path": "README.md",
+        "prior_credit": "Godin, Grisot and Togni posed the general conjecture in §3.1 and gave Corollary 15 for symmetrical list assignments. TrureTuring later formalized a refutation of the general conjecture with a colorable four-vertex instance for which every admissible execution fails, even when the outputs may be trimmed.",
+        "revision": "959827778ee67ff3497bdb43187f70aba2af340b",
+        "sha256": "8c1589bfe96bc81f6197f20b1016e3f64edb0abe443ede4192bdfbc7dacac58c"
+      },
+      "state": "preparing",
+      "target_digest": "01d63aa92fe0e4be56f7969d6dcd332ec599936e12a90f4431bab2b23d060521"
+    }
+  }
 }
