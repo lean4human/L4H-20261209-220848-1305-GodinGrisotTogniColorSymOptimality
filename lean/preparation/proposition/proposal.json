@@ -1,0 +1,119 @@
+{
+  "clauses": [
+    {
+      "excerpt": "Let $K_n$ have vertices indexed by $[n]=\\{1,\\ldots,n\\}$. An $a$-list assignment gives each vertex $i$ a set $L(i)\\subseteq\\mathbb{Z}$ of exactly $a$ colors.",
+      "id": "complete-graph-and-uniform-lists",
+      "lean_fragment": "∀ (n a b : ℕ) (L : (Fin n → Finset ℤ)),\n    (∀ i, (L i).card = a)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "An $(L,b)$-coloring is a choice of sets $\\varphi(i)\\subseteq L(i)$ with $|\\varphi(i)|=b$ and $\\varphi(i)\\cap\\varphi(j)=\\varnothing$ for all distinct $i,j$.",
+      "id": "coloring-and-feasibility",
+      "lean_fragment": "def ggtColorSymIsColoring {n : ℕ} (L : (Fin n → Finset ℤ)) (b : ℕ) (φ : (Fin n → Finset ℤ)) : Prop :=\n  (∀ i, φ i ⊆ L i ∧ (φ i).card = b) ∧\n    ∀ i j, i ≠ j → Disjoint (φ i) (φ j)\n\ndef ggtColorSymColorable {n : ℕ} (L : (Fin n → Finset ℤ)) (b : ℕ) : Prop :=\n  ∃ φ, ggtColorSymIsColoring L b φ",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For every nonempty $S\\subseteq[n]$, define the proper intersection\n$$\nI_p(S)=\\left(\\bigcap_{i\\in S}L(i)\\right)\\setminus\\left(\\bigcup_{j\\in[n]\\setminus S}L(j)\\right).\n$$",
+      "id": "proper-intersection",
+      "lean_fragment": "def ggtColorSymSupport {n : ℕ} (L : (Fin n → Finset ℤ)) (c : ℤ) : Finset (Fin n) :=\n  Finset.univ.filter (fun i => c ∈ L i)\n\ndef ggtColorSymProperIntersection {n : ℕ} (L : (Fin n → Finset ℤ)) (S : Finset (Fin n)) : Finset ℤ :=\n  (Finset.univ.biUnion L).filter (fun c => ggtColorSymSupport L c = S)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "ColorSym first assigns every color in $I_p(\\{i\\})$ to vertex $i$.",
+      "id": "singleton-initialization",
+      "lean_fragment": "def ggtColorSymInitial {n : ℕ} (L : (Fin n → Finset ℤ)) : ((Fin n → Finset ℤ) × (Fin n → ℕ)) :=\n  ⟨fun i => ggtColorSymProperIntersection L {i}, fun i => (ggtColorSymProperIntersection L {i}).card⟩",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "It then visits the supports $S$ of size at least two once each in nondecreasing order of size.",
+      "id": "support-order",
+      "lean_fragment": "def ggtColorSymAdmissibleOrder {n : ℕ} (ord : List (Finset (Fin n))) : Prop :=\n  ord.Nodup ∧ (∀ S, S ∈ ord ↔ 2 ≤ S.card) ∧\n    ord.Pairwise (fun S T => S.card ≤ T.card)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "While the current $I_p(S)$ still has unused colors and some vertex has fewer than $b$ colors, it removes any unused color from this set and assigns it to a vertex of $S$ with the fewest colors already assigned, breaking ties by the smallest vertex index.",
+      "id": "pool-selection-and-tie-break",
+      "lean_fragment": "def ggtColorSymAdmissiblePick (pick : Finset ℤ → ℤ) : Prop :=\n  ∀ s, s.Nonempty → pick s ∈ s\n\n-- Finset.sort uses ascending vertex index; filter retains exactly minimum loads.\ndef ggtColorSymBestVertex {n : ℕ} (S : Finset (Fin n)) (w : Fin n → ℕ) : Option (Fin n) :=\n  match (S.filter (fun i => ∀ j ∈ S, w i ≤ w j)).sort with\n  | [] => none\n  | j :: _ => some j\n\ndef ggtColorSymStopped {n : ℕ} (b : ℕ) (st : ((Fin n → Finset ℤ) × (Fin n → ℕ))) : Bool :=\n  decide (∀ j, b ≤ st.2 j)\n\ndef ggtColorSymAssign {n : ℕ} (st : ((Fin n → Finset ℤ) × (Fin n → ℕ))) (j : Fin n) (c : ℤ) :\n    ((Fin n → Finset ℤ) × (Fin n → ℕ)) :=\n  ⟨Function.update st.1 j (insert c (st.1 j)),\n    Function.update st.2 j (st.2 j + 1)⟩\n\ndef ggtColorSymRunPool {n : ℕ} (S : Finset (Fin n)) (b : ℕ) (pick : Finset ℤ → ℤ) :\n    ℕ → Finset ℤ → ((Fin n → Finset ℤ) × (Fin n → ℕ)) → ((Fin n → Finset ℤ) × (Fin n → ℕ))\n  | 0, _, st => st\n  | fuel + 1, pool, st =>\n    if ggtColorSymStopped b st then st\n    else if pool = ∅ then st\n    else match ggtColorSymBestVertex S st.2 with\n      | none => st\n      | some j =>\n        let c := pick pool\n        ggtColorSymRunPool S b pick fuel (pool.erase c) (ggtColorSymAssign st j c)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The algorithm stops when every vertex has at least $b$ colors or all supports have been processed.",
+      "id": "global-stopping-and-exhaustion",
+      "lean_fragment": "def ggtColorSymStopped {n : ℕ} (b : ℕ) (st : ((Fin n → Finset ℤ) × (Fin n → ℕ))) : Bool :=\n  decide (∀ j, b ≤ st.2 j)\n\ndef ggtColorSymAssign {n : ℕ} (st : ((Fin n → Finset ℤ) × (Fin n → ℕ))) (j : Fin n) (c : ℤ) :\n    ((Fin n → Finset ℤ) × (Fin n → ℕ)) :=\n  ⟨Function.update st.1 j (insert c (st.1 j)),\n    Function.update st.2 j (st.2 j + 1)⟩\n\ndef ggtColorSymRunPool {n : ℕ} (S : Finset (Fin n)) (b : ℕ) (pick : Finset ℤ → ℤ) :\n    ℕ → Finset ℤ → ((Fin n → Finset ℤ) × (Fin n → ℕ)) → ((Fin n → Finset ℤ) × (Fin n → ℕ))\n  | 0, _, st => st\n  | fuel + 1, pool, st =>\n    if ggtColorSymStopped b st then st\n    else if pool = ∅ then st\n    else match ggtColorSymBestVertex S st.2 with\n      | none => st\n      | some j =>\n        let c := pick pool\n        ggtColorSymRunPool S b pick fuel (pool.erase c) (ggtColorSymAssign st j c)\n\ndef ggtColorSymRunSupports {n : ℕ} (L : (Fin n → Finset ℤ)) (b : ℕ) (pick : Finset ℤ → ℤ) :\n    List (Finset (Fin n)) → ((Fin n → Finset ℤ) × (Fin n → ℕ)) → ((Fin n → Finset ℤ) × (Fin n → ℕ))\n  | [], st => st\n  | S :: ord, st =>\n    ggtColorSymRunSupports L b pick ord (ggtColorSymRunPool S b pick (ggtColorSymProperIntersection L S).card (ggtColorSymProperIntersection L S) st)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For every $n,a,b\\in\\mathbb{N}$ and every $a$-list assignment $L$ for which $K_n$ has an $(L,b)$-coloring, is there a choice of support order within each size and of colors to remove for which the output contains an $(L,b)$-coloring? The output may be trimmed at each vertex to exactly $b$ colors.",
+      "id": "conjecture-and-trimming",
+      "lean_fragment": "def wishpool_target_prop : Prop :=\n  ∀ (n a b : ℕ) (L : (Fin n → Finset ℤ)),\n    (∀ i, (L i).card = a) → ggtColorSymColorable L b →\n    ∃ ord pick, ggtColorSymAdmissibleOrder ord ∧ ggtColorSymAdmissiblePick pick ∧\n      ∃ φ, ggtColorSymIsColoring L b φ ∧ ∀ i, φ i ⊆ ggtColorSym L b ord pick i",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-959827778ee67ff3497bdb43187f70aba2af340b",
+  "reading": {
+    "en": {
+      "contribution": "The frozen target expresses the integer lists, proper intersections and greedy execution in Lean. It states that when an equal-size list assignment admits a multicoloring, some permitted execution contains one after trimming.",
+      "credit": "Jean-Christophe Godin, Rémi Grisot and Olivier Togni posed the general conjecture in the first arXiv version and stated the symmetrical case as Corollary Fifteen. Trureturing later formalized a four-vertex counterexample to the general conjecture.",
+      "motivation": "ColorSym assigns shared colors to the least loaded eligible vertex. The conjecture asks whether that rule can always recover a feasible list multicoloring on a complete graph.",
+      "statement": "Let $K_n$ have vertices indexed by $[n]=\\{1,\\ldots,n\\}$. An $a$-list assignment gives each vertex $i$ a set $L(i)\\subseteq\\mathbb{Z}$ of exactly $a$ colors. An $(L,b)$-coloring is a choice of sets $\\varphi(i)\\subseteq L(i)$ with $|\\varphi(i)|=b$ and $\\varphi(i)\\cap\\varphi(j)=\\varnothing$ for all distinct $i,j$.\n\nFor every nonempty $S\\subseteq[n]$, define the proper intersection\n$$\nI_p(S)=\\left(\\bigcap_{i\\in S}L(i)\\right)\\setminus\\left(\\bigcup_{j\\in[n]\\setminus S}L(j)\\right).\n$$\nColorSym first assigns every color in $I_p(\\{i\\})$ to vertex $i$. It then visits the supports $S$ of size at least two once each in nondecreasing order of size. While the current $I_p(S)$ still has unused colors and some vertex has fewer than $b$ colors, it removes any unused color from this set and assigns it to a vertex of $S$ with the fewest colors already assigned, breaking ties by the smallest vertex index. The algorithm stops when every vertex has at least $b$ colors or all supports have been processed.\n\nFor every $n,a,b\\in\\mathbb{N}$ and every $a$-list assignment $L$ for which $K_n$ has an $(L,b)$-coloring, is there a choice of support order within each size and of colors to remove for which the output contains an $(L,b)$-coloring? The output may be trimmed at each vertex to exactly $b$ colors.",
+      "title": "Godin–Grisot–Togni’s ColorSym optimality conjecture"
+    },
+    "zh": {
+      "contribution": "冻结目标用 Lean 表达整数列表、真交集及贪心执行规则，陈述在等长列表已可着色的前提下，存在一次合法执行，其输出逐点删减后给出一个合法多重着色。",
+      "credit": "Jean-Christophe Godin、Rémi Grisot 和 Olivier Togni 在预印本第一版提出一般猜想，并在推论十五陈述对称列表情形。Trureturing 后来形式化了否证一般猜想的四顶点反例。",
+      "motivation": "ColorSym 总是把共享颜色分给当前所得颜色最少的合格顶点。猜想问，当完全图已经存在列表多重着色时，这条贪心规则是否总能找到一个这样的着色。",
+      "statement": "设完全图 $K_n$ 的顶点编号为 $[n]=\\{1,\\ldots,n\\}$。在一个 $a$-列表赋值中，每个顶点 $i$ 的列表 $L(i)\\subseteq\\mathbb{Z}$ 恰含 $a$ 种颜色。一个 $(L,b)$-着色为每个顶点选取子集 $\\varphi(i)\\subseteq L(i)$，满足 $|\\varphi(i)|=b$，且对任意不同的 $i,j$ 有 $\\varphi(i)\\cap\\varphi(j)=\\varnothing$。\n\n对每个非空的 $S\\subseteq[n]$，定义真交集\n$$\nI_p(S)=\\left(\\bigcap_{i\\in S}L(i)\\right)\\setminus\\left(\\bigcup_{j\\in[n]\\setminus S}L(j)\\right).\n$$\nColorSym 先将 $I_p(\\{i\\})$ 中的全部颜色分配给顶点 $i$。随后按集合大小非降的顺序，依次访问每个大小至少为二的支集 $S$，每个支集只访问一次。只要当前的 $I_p(S)$ 中还有未分配的颜色，且仍有顶点所得颜色不足 $b$ 种，就从当前集合中任选一种未分配的颜色，分配给 $S$ 中当前所得颜色最少的顶点。并列时取编号最小者。当每个顶点都已得到至少 $b$ 种颜色，或全部支集均已处理完时停止。\n\n对任意 $n,a,b\\in\\mathbb{N}$ 及任意使 $K_n$ 存在 $(L,b)$-着色的 $a$-列表赋值 $L$，是否总能选择同一大小的支集之间的访问顺序及每一步取出的颜色，使 ColorSym 的输出包含一个 $(L,b)$-着色？允许将每个顶点的输出删减到恰好 $b$ 种颜色。",
+      "title": "Godin–Grisot–Togni 的 ColorSym 最优性猜想"
+    }
+  },
+  "repository": "lean4human/L4H-20261209-220848-1305-GodinGrisotTogniColorSymOptimality",
+  "review_scope": {
+    "boundary_cases": "The empty graph has the empty coloring. Zero demand permits empty subsets, and for a nonempty graph demand above list size makes the feasibility premise false.",
+    "correspondence": {
+      "conclusion": "For each eligible assignment the proposition asks for a legal execution whose output contains a coloring of the prescribed size at each vertex.",
+      "correspondence": "Each nonempty proper intersection is exactly a color support pool. The algorithm initializes singletons, visits larger supports in size order and allocates a fresh color at each permitted step.",
+      "definitions": "The complete graph is represented by its indexed vertices. Integer lists, proper intersections, disjoint list multicoloring and the least-loaded vertex with index tie-break agree with the paper.",
+      "hypotheses": "The lists have a common cardinality and the fixed assignment is already colorable at the requested demand. This is the unrestricted setting of the original conjecture.",
+      "reviewer": "site-review-OWS3HONUU8lEMhGD-YGPsfX9b-SYzTDjhIvaRHEFBns",
+      "scope": "The formalization permits arbitrary order within each size, arbitrary color choice and trimming at each vertex. The fixed refutation rules out success even under these permitted choices.",
+      "source_statement": "The frozen proposition is the unnumbered ColorSym conjecture in Section Three point One, printed page Eight of the first arXiv version by Godin, Grisot and Togni."
+    },
+    "dependencies": "The proposition uses elementary finite sets and lists for the paper’s definitions. The fixed Trureturing declaration supplies the later refutation in the separate solution.",
+    "domains": "The vertex count, list size and demand are natural numbers and colors are integers. Finite ordered vertices implement the paper’s indexing with a shift by one.",
+    "nonvacuity": "The fixed upstream counterexample has four vertices, six colors per list and a feasible demand of four. It supplies a positive instance of both assumptions.",
+    "preparer": "site-publication-959827778ee67ff3497bdb43187f70aba2af340b",
+    "reviewer": "site-review-OWS3HONUU8lEMhGD-YGPsfX9b-SYzTDjhIvaRHEFBns",
+    "source_sha256": "8c1589bfe96bc81f6197f20b1016e3f64edb0abe443ede4192bdfbc7dacac58c",
+    "target_digest": "01d63aa92fe0e4be56f7969d6dcd332ec599936e12a90f4431bab2b23d060521"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Jean-Christophe Godin",
+      "Rémi Grisot",
+      "Olivier Togni"
+    ],
+    "locator": "arXiv:2209.03436v1, §3.1 “General coloring algorithm”, printed p. 8, unnumbered ColorSym conjecture and algorithm.",
+    "path": "README.md",
+    "prior_credit": "Godin, Grisot and Togni posed the general conjecture in §3.1 and gave Corollary 15 for symmetrical list assignments. TrureTuring later formalized a refutation of the general conjecture with a colorable four-vertex instance for which every admissible execution fails, even when the outputs may be trimmed.",
+    "revision": "959827778ee67ff3497bdb43187f70aba2af340b",
+    "sha256": "8c1589bfe96bc81f6197f20b1016e3f64edb0abe443ede4192bdfbc7dacac58c"
+  },
+  "source_digest": "8c1589bfe96bc81f6197f20b1016e3f64edb0abe443ede4192bdfbc7dacac58c",
+  "sources": {
+    "README.md": {
+      "sha256": "8c1589bfe96bc81f6197f20b1016e3f64edb0abe443ede4192bdfbc7dacac58c"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\n/-\nAlgorithm definitions adapted from TrureTuring's ColorSymOptimalityRefutation.lean.\nhttps://github.com/the-omega-institute/trureturing/blob/0bfd2147cbda680ea2e9b4872abf86ad8ca7d1e5/D5/S3/ConceptDynamics/GraphColoring/ColorSymOptimalityRefutation.lean (lines 67-130)\nPaper vertices 1 through n correspond to Fin n indices 0 through n-1.\n-/\n\ndef ggtColorSymSupport {n : ℕ} (L : (Fin n → Finset ℤ)) (c : ℤ) : Finset (Fin n) :=\n  Finset.univ.filter (fun i => c ∈ L i)\n\ndef ggtColorSymProperIntersection {n : ℕ} (L : (Fin n → Finset ℤ)) (S : Finset (Fin n)) : Finset ℤ :=\n  (Finset.univ.biUnion L).filter (fun c => ggtColorSymSupport L c = S)\n\ndef ggtColorSymIsColoring {n : ℕ} (L : (Fin n → Finset ℤ)) (b : ℕ) (φ : (Fin n → Finset ℤ)) : Prop :=\n  (∀ i, φ i ⊆ L i ∧ (φ i).card = b) ∧\n    ∀ i j, i ≠ j → Disjoint (φ i) (φ j)\n\ndef ggtColorSymColorable {n : ℕ} (L : (Fin n → Finset ℤ)) (b : ℕ) : Prop :=\n  ∃ φ, ggtColorSymIsColoring L b φ\n\ndef ggtColorSymAdmissibleOrder {n : ℕ} (ord : List (Finset (Fin n))) : Prop :=\n  ord.Nodup ∧ (∀ S, S ∈ ord ↔ 2 ≤ S.card) ∧\n    ord.Pairwise (fun S T => S.card ≤ T.card)\n\ndef ggtColorSymAdmissiblePick (pick : Finset ℤ → ℤ) : Prop :=\n  ∀ s, s.Nonempty → pick s ∈ s\n\n-- Finset.sort uses ascending vertex index; filter retains exactly minimum loads.\ndef ggtColorSymBestVertex {n : ℕ} (S : Finset (Fin n)) (w : Fin n → ℕ) : Option (Fin n) :=\n  match (S.filter (fun i => ∀ j ∈ S, w i ≤ w j)).sort with\n  | [] => none\n  | j :: _ => some j\n\ndef ggtColorSymStopped {n : ℕ} (b : ℕ) (st : ((Fin n → Finset ℤ) × (Fin n → ℕ))) : Bool :=\n  decide (∀ j, b ≤ st.2 j)\n\ndef ggtColorSymAssign {n : ℕ} (st : ((Fin n → Finset ℤ) × (Fin n → ℕ))) (j : Fin n) (c : ℤ) :\n    ((Fin n → Finset ℤ) × (Fin n → ℕ)) :=\n  ⟨Function.update st.1 j (insert c (st.1 j)),\n    Function.update st.2 j (st.2 j + 1)⟩\n\ndef ggtColorSymRunPool {n : ℕ} (S : Finset (Fin n)) (b : ℕ) (pick : Finset ℤ → ℤ) :\n    ℕ → Finset ℤ → ((Fin n → Finset ℤ) × (Fin n → ℕ)) → ((Fin n → Finset ℤ) × (Fin n → ℕ))\n  | 0, _, st => st\n  | fuel + 1, pool, st =>\n    if ggtColorSymStopped b st then st\n    else if pool = ∅ then st\n    else match ggtColorSymBestVertex S st.2 with\n      | none => st\n      | some j =>\n        let c := pick pool\n        ggtColorSymRunPool S b pick fuel (pool.erase c) (ggtColorSymAssign st j c)\n\ndef ggtColorSymRunSupports {n : ℕ} (L : (Fin n → Finset ℤ)) (b : ℕ) (pick : Finset ℤ → ℤ) :\n    List (Finset (Fin n)) → ((Fin n → Finset ℤ) × (Fin n → ℕ)) → ((Fin n → Finset ℤ) × (Fin n → ℕ))\n  | [], st => st\n  | S :: ord, st =>\n    ggtColorSymRunSupports L b pick ord (ggtColorSymRunPool S b pick (ggtColorSymProperIntersection L S).card (ggtColorSymProperIntersection L S) st)\n\ndef ggtColorSymInitial {n : ℕ} (L : (Fin n → Finset ℤ)) : ((Fin n → Finset ℤ) × (Fin n → ℕ)) :=\n  ⟨fun i => ggtColorSymProperIntersection L {i}, fun i => (ggtColorSymProperIntersection L {i}).card⟩\n\ndef ggtColorSym {n : ℕ} (L : (Fin n → Finset ℤ)) (b : ℕ)\n    (ord : List (Finset (Fin n))) (pick : Finset ℤ → ℤ) : (Fin n → Finset ℤ) :=\n  (ggtColorSymRunSupports L b pick ord (ggtColorSymInitial L)).1\n\n/-- ColorSym optimality as posed in arXiv:2209.03436v1, §3.1. -/\ndef wishpool_target_prop : Prop :=\n  ∀ (n a b : ℕ) (L : (Fin n → Finset ℤ)),\n    (∀ i, (L i).card = a) → ggtColorSymColorable L b →\n    ∃ ord pick, ggtColorSymAdmissibleOrder ord ∧ ggtColorSymAdmissiblePick pick ∧\n      ∃ φ, ggtColorSymIsColoring L b φ ∧ ∀ i, φ i ⊆ ggtColorSym L b ord pick i\n",
+    "state": "preparing",
+    "target_digest": "01d63aa92fe0e4be56f7969d6dcd332ec599936e12a90f4431bab2b23d060521"
+  },
+  "target_id": "proposition"
+}
