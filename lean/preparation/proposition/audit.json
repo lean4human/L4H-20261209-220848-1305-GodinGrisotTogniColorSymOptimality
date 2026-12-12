@@ -1,0 +1,109 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "The paper uses positive vertex counts in the proper-intersection definition. The added empty graph in Lean has the empty coloring and requires no allocations.",
+      "clause": "complete-graph-and-uniform-lists",
+      "conclusion": "This clause defines the domain of instances tested by the forward implication from feasible coloring to a successful ColorSym execution.",
+      "definitions": "The ordered finite type lists the vertices of the complete graph and a finite set of integers represents each vertex list.",
+      "dependencies": "Section One defines integer lists. Section Two supplies the one-based vertex labels, represented in Lean by the corresponding zero-based indices.",
+      "hypotheses": "The first premise fixes every list cardinality at the same value. It adds no bound on pairwise list overlaps.",
+      "nonvacuity": "The domain includes the four-vertex assignment with six entries per list in the registered refutation.",
+      "quantifiers": "The target ranges over every vertex count, list size, demand and integer list assignment. Every vertex is subject to the common list size.",
+      "scope_and_credit": "The lists and the complete-graph setting come from Godin, Grisot and Togni. The distinction between indices and vertex labels is formal notation.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Empty choices meet zero demand. At a nonempty graph, demand greater than list size precludes the premise.",
+      "clause": "coloring-and-feasibility",
+      "conclusion": "On a complete graph the edge-disjointness condition asks for disjoint color sets at every pair of unequal vertices.",
+      "definitions": "The Lean coloring predicate combines list inclusion, exact cardinality and disjointness. Its existential closure expresses colorability.",
+      "dependencies": "The body of the target calls the colorability predicate in the premise and the coloring predicate in the output condition.",
+      "hypotheses": "The target assumes feasibility for the very same fixed list assignment and demand used in the conclusion.",
+      "nonvacuity": "The fixed counterexample has a feasible four-color allocation with disjoint sets at its four vertices.",
+      "quantifiers": "The feasibility premise witnesses one family of color sets, with list membership and exact size at every vertex and disjointness for every distinct pair.",
+      "scope_and_credit": "The coloring definition is the authors’ Section One definition specialized to the complete graph of Section Three.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "When all vertices are selected, the outside union is empty. The empty support is absent from the paper definition and the execution.",
+      "clause": "proper-intersection",
+      "conclusion": "Taking the common colors of the selected lists and subtracting colors in every outside list gives precisely the colors of that support.",
+      "definitions": "A color enters the proper intersection exactly when the set of lists containing it equals the selected vertex set.",
+      "dependencies": "The support filter and the finite union in Lean implement the definition in Section Two point One and its partition property.",
+      "hypotheses": "The identity with the manuscript formula uses a nonempty selected set, so membership in its intersection already implies membership in the full union.",
+      "nonvacuity": "Both singleton supports and shared supports can have nonempty pools, and supports whose intersection is empty contribute zero colors.",
+      "quantifiers": "For each nonempty selected set of vertices, membership is determined for each color in the finite union of all lists.",
+      "scope_and_credit": "The source definition belongs to Godin, Grisot and Togni. The support filter expresses the same set membership rule.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "An empty singleton pool initializes both an empty allocation and a zero load for the corresponding vertex.",
+      "clause": "singleton-initialization",
+      "conclusion": "The initialized sets and loads equal the allocation described in Step One of ColorSym.",
+      "definitions": "The initial state stores each singleton proper intersection together with its cardinality as that vertex’s current load.",
+      "dependencies": "The singleton assignments use the proper-intersection definition and provide the initial state for the shared-support recursion.",
+      "hypotheses": "A color in the singleton pool belongs to the list of that vertex and belongs to no other vertex list.",
+      "nonvacuity": "A vertex can receive its full demand from its singleton pool, as happens at two vertices of the registered counterexample.",
+      "quantifiers": "Initialization assigns the complete singleton pool separately to every vertex before considering any shared support.",
+      "scope_and_credit": "The one-time singleton initialization is Step One of the authors’ algorithm in Section Three point One.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "With fewer than two vertices the support order is empty. Reaching the global stop condition leaves the remaining state fixed.",
+      "clause": "support-order",
+      "conclusion": "Supports are processed from smaller size to larger size. Supports of equal size may occur in any order.",
+      "definitions": "List membership, absence of duplicates and pairwise comparison of cardinality encode the size-ordered sequence of supports.",
+      "dependencies": "The admissible-order predicate constrains the list consumed by the support recursion, which supplies each corresponding pool.",
+      "hypotheses": "Support eligibility needs only the size bound. An eligible support with an empty proper intersection is a no-op.",
+      "nonvacuity": "The finite collection of supports can be listed by increasing cardinality. For a given size several different supports may be present.",
+      "quantifiers": "Each subset of size at least two appears exactly once in the order template. The target existentially chooses one such template per input.",
+      "scope_and_credit": "The paper orders by support size and leaves equal-size order implicit. The frozen existential grants every such order to the algorithm.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "An empty pool yields no assignment. An admissible support has a least-loaded vertex because it is finite and nonempty.",
+      "clause": "pool-selection-and-tie-break",
+      "conclusion": "The recipient is the smallest-index vertex among minimum-load vertices in the current support. Any available color in the pool can be chosen.",
+      "definitions": "The least-loaded candidates are sorted by index. The assignment inserts the chosen color, increases the recipient load by one and erases the color from the pool.",
+      "dependencies": "The pick predicate, sorted minimum, assignment update and decreasing run fuel implement the color removal and recipient rule.",
+      "hypotheses": "This update uses a nonempty current pool in a support of size at least two and takes place while some vertex still falls short of demand.",
+      "nonvacuity": "Distinct supports have disjoint pools and a used pool strictly shrinks. Any permitted execution can therefore determine its own picker on the nonempty pools it visits.",
+      "quantifiers": "A permitted picker selects a member of each nonempty pool. The recipient comparison ranges over all vertices in the current support.",
+      "scope_and_credit": "The authors specify the vertex tie-break and leave the color unspecified. The frozen target captures this freedom by selecting a picker.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Zero demand triggers the stop condition for the shared-support phase immediately after initialization. Exhausted pools contribute no steps.",
+      "clause": "global-stopping-and-exhaustion",
+      "conclusion": "The state stays fixed from global success onward. If global success does not occur, every available shared pool is exhausted in order.",
+      "definitions": "The Boolean check uses at least the requested load. Exhausting a pool returns its final state and the empty support list returns the final allocation.",
+      "dependencies": "Each call starts with fuel equal to its pool cardinality. Erasing one chosen color per iteration makes that fuel sufficient.",
+      "hypotheses": "Global success is tested over all vertices. As long as a vertex falls short, a nonempty current pool can still be used.",
+      "nonvacuity": "A support may contain only vertices that already meet demand while a vertex outside it falls short. The global check permits this pool to be processed.",
+      "quantifiers": "Before another allocation the stop check asks whether every vertex already meets the requested lower bound on load.",
+      "scope_and_credit": "The reading follows the global stop and pool iteration in Step Two of Section Three point One.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The output can exceed demand at some vertices. Pointwise trimming can only remove colors and preserves both list containment and disjointness.",
+      "clause": "conjecture-and-trimming",
+      "conclusion": "The implication runs from existence of a valid coloring to existence of a successful run. The selected output subsets have exactly the requested size.",
+      "definitions": "The output witness uses the same coloring predicate as the premise and lies pointwise inside the allocation computed by ColorSym.",
+      "dependencies": "The conclusion uses the admissible order, admissible picker, computed output and exact coloring predicates together under the two input hypotheses.",
+      "hypotheses": "The conjecture starts from a colorable list assignment. It requires neither symmetry nor a bound on the intersection of two lists.",
+      "nonvacuity": "For the registered colorable input every permitted run leaves vertex two with three colors and therefore cannot provide its four-color subset.",
+      "quantifiers": "For every input meeting the list-size and feasibility premises there must exist an admissible support order, picker and contained coloring.",
+      "scope_and_credit": "The unrestricted positive assertion is the author-stated conjecture. Corollary Fifteen treats symmetry and the later Trureturing declaration negates the general claim.",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "faf46423b5803403f0f0ea9238879a9cc9c5ddb0a8339d2236270f0dfd14791f",
+  "repository": "lean4human/L4H-20261209-220848-1305-GodinGrisotTogniColorSymOptimality",
+  "reviewer_operation": "site-review-OWS3HONUU8lEMhGD-YGPsfX9b-SYzTDjhIvaRHEFBns",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "The complete Section Three point One conjecture and algorithm were compared to the frozen manuscript and Lean definitions. The list and coloring notions come from Section One and the proper-intersection formula comes from Section Two point One. The clauses cover every input condition, the allocation steps, global stop and existential success after trimming. The authors state the symmetric restriction separately in Corollary Fifteen, and the registered Trureturing refutation covers the unrestricted assertion.",
+  "source_digest": "8c1589bfe96bc81f6197f20b1016e3f64edb0abe443ede4192bdfbc7dacac58c",
+  "target_id": "proposition"
+}
