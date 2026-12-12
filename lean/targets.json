@@ -24,6 +24,30 @@
           "value": "这个猜想检验逐步平衡顶点当前颜色数的贪心规则，能否在着色存在时总是找到一个列表多重着色。"
         }
       },
+      "review": {
+        "boundary_cases": "The empty graph has the empty coloring. Zero demand permits empty subsets, and for a nonempty graph demand above list size makes the feasibility premise false.",
+        "correspondence": {
+          "conclusion": "For each eligible assignment the proposition asks for a legal execution whose output contains a coloring of the prescribed size at each vertex.",
+          "correspondence": "Each nonempty proper intersection is exactly a color support pool. The algorithm initializes singletons, visits larger supports in size order and allocates a fresh color at each permitted step.",
+          "definitions": "The complete graph is represented by its indexed vertices. Integer lists, proper intersections, disjoint list multicoloring and the least-loaded vertex with index tie-break agree with the paper.",
+          "hypotheses": "The lists have a common cardinality and the fixed assignment is already colorable at the requested demand. This is the unrestricted setting of the original conjecture.",
+          "reviewer": "site-review-OWS3HONUU8lEMhGD-YGPsfX9b-SYzTDjhIvaRHEFBns",
+          "scope": "The formalization permits arbitrary order within each size, arbitrary color choice and trimming at each vertex. The fixed refutation rules out success even under these permitted choices.",
+          "source_statement": "The frozen proposition is the unnumbered ColorSym conjecture in Section Three point One, printed page Eight of the first arXiv version by Godin, Grisot and Togni."
+        },
+        "dependencies": "The proposition uses elementary finite sets and lists for the paper’s definitions. The fixed Trureturing declaration supplies the later refutation in the separate solution.",
+        "domains": "The vertex count, list size and demand are natural numbers and colors are integers. Finite ordered vertices implement the paper’s indexing with a shift by one.",
+        "evidence": {
+          "audit_sha256": "a026aa095857b6de645329d6830217f177e417c91e87be04c330c5481588c53a",
+          "owner_pull_request": 1,
+          "proposal_sha256": "faf46423b5803403f0f0ea9238879a9cc9c5ddb0a8339d2236270f0dfd14791f"
+        },
+        "nonvacuity": "The fixed upstream counterexample has four vertices, six colors per list and a feasible demand of four. It supplies a positive instance of both assumptions.",
+        "preparer": "site-publication-959827778ee67ff3497bdb43187f70aba2af340b",
+        "reviewer": "site-review-OWS3HONUU8lEMhGD-YGPsfX9b-SYzTDjhIvaRHEFBns",
+        "source_sha256": "8c1589bfe96bc81f6197f20b1016e3f64edb0abe443ede4192bdfbc7dacac58c",
+        "target_digest": "01d63aa92fe0e4be56f7969d6dcd332ec599936e12a90f4431bab2b23d060521"
+      },
       "source": {
         "authors": [
           "Jean-Christophe Godin",
@@ -36,7 +60,7 @@
         "revision": "959827778ee67ff3497bdb43187f70aba2af340b",
         "sha256": "8c1589bfe96bc81f6197f20b1016e3f64edb0abe443ede4192bdfbc7dacac58c"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "01d63aa92fe0e4be56f7969d6dcd332ec599936e12a90f4431bab2b23d060521"
     }
   }
